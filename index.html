@@ -505,7 +505,8 @@ const SECTIONS=[
     {id:'ftue-logic',n:'2.1',en:'FTUE logic',vi:'Cách FTUE hoạt động'},
     {id:'ftue-steps',n:'2.2',en:'FTUE steps',vi:'Các bước FTUE'},
     {id:'element-tutorial',n:'2.3',en:'Element tutorial',vi:'Hướng dẫn yếu tố đặc biệt'},
-    {id:'booster-tutorial',n:'2.4',en:'Booster tutorial',vi:'Hướng dẫn công cụ hỗ trợ'}]},
+    {id:'booster-tutorial',n:'2.4',en:'Booster tutorial',vi:'Hướng dẫn công cụ hỗ trợ'},
+    {id:'win-screen-ftue',n:'2.5',en:'Win screen by level',vi:'Màn hình thắng theo màn'}]},
   {id:'object-set--animation',n:'3',c:3,en:'Object set & animation',vi:'Đối tượng & chuyển động',subs:[
     {id:'game-concept',n:'3.1',en:'Game concept',vi:'Ý tưởng game'},
     {id:'core-game-object-concept',n:'3.2',en:'Core game objects',vi:'Đối tượng chính'},
@@ -804,16 +805,15 @@ const DEMOS={
       ['.bs','transform',[[3.0,'scale(1)'],[3.15,'scale(1.3)'],[3.4,'scale(0)']]],
       ...puffTracks(2.8)
     ]},
-  ftueWin:{D:5.4, /* the win screen appears */
-    svg:()=>`<g class="pp"><rect x="22" y="22" width="156" height="160" rx="22" fill="${RIM}" stroke="#2C2F7A" stroke-width="3"/>`+
-      `<text class="bn sm" x="100" y="38" dy=".35em" style="font-size:14px;fill:var(--c4)">LEVEL COMPLETE!</text>`+
-      `<g class="cn">${[[86,80],[114,80],[100,70],[92,62],[108,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="var(--c4)" stroke="#C98A00" stroke-width="2"/>`).join('')}`+
-      `<rect x="80" y="88" width="40" height="16" rx="8" fill="#2C2F7A"/><text class="bn sm" x="100" y="96" dy=".35em" style="font-size:12px">40</text></g>`+
-            `<g class="cb"><rect x="56" y="140" width="88" height="28" rx="12" fill="var(--c3)" stroke="#fff" stroke-width="2"/><text class="bn sm" x="100" y="154" dy=".35em" style="font-size:13px">Continue</text></g></g>`,
+  ftueWin:{D:5.4, /* levels 1-5: no win screen, only the “Excellent!” text and confetti; coins are added silently */
+    svg:()=>`<g class="ex"><text class="bn" x="100" y="104" dy=".35em" style="font-size:30px;fill:var(--c4);stroke:#2C2F7A;stroke-width:3;paint-order:stroke">Excellent!</text></g>`+
+      [[0,'var(--c1)'],[1,'var(--c2)'],[2,'var(--c3)'],[3,'var(--c4)'],[4,'var(--c5)'],[5,'var(--c6)'],[6,'var(--c7)'],[7,'var(--c8)'],[8,'var(--c1)'],[9,'var(--c6)'],[10,'var(--c3)'],[11,'var(--c2)']].map(([i,c])=>`<rect class="cf cf${i}" x="96" y="150" width="8" height="5" rx="1.5" fill="${c}" style="opacity:0"/>`).join(''),
     tracks:()=>[
-      ['.pp','transform',[[.2,'scale(.6)'],[.6,'scale(1.04)'],[.8,'scale(1)']]],['.pp','opacity',[[0,0],[.2,0],[.45,1]]],
-      ['.cn','transform',[[.9,'scale(.5)'],[1.2,'scale(1.15)'],[1.4,'scale(1)']]],
-      ['.cb','transform',[[2.0,'scale(1)'],[2.3,'scale(1.08)'],[2.6,'scale(1)'],[3.2,'scale(1)'],[3.5,'scale(1.08)'],[3.8,'scale(1)']]]
+      ['.ex','transform',[[.2,'scale(.4)'],[.55,'scale(1.12)'],[.8,'scale(1)'],[3.6,'scale(1)'],[4.0,'scale(.9)']]],['.ex','opacity',[[0,0],[.2,0],[.45,1],[3.7,1],[4.0,0]]],
+      ...[[-70,-60],[-50,-80],[-25,-70],[0,-85],[25,-72],[50,-82],[72,-62],[-62,-30],[64,-34],[-38,-95],[40,-98],[10,-60]].flatMap(([dx,dy],i)=>[
+        [`.cf${i}`,'opacity',[[0,0],[.5,0],[.55,1],[2.9,1],[3.3,0]]],
+        [`.cf${i}`,'transform',[[.5,T(0,0)],[1.2,T(dx,dy-40)],[3.3,T(dx*1.2,dy+60)]]]
+      ])
     ]},
   hand:{D:5.8, /* tap a block: it is removed at once and the path opens */
     svg:()=>{const o=DO4;
@@ -1068,8 +1068,8 @@ function view(l){
          </ul>`)+
       panel(t('Logic','Cách hoạt động'),
         kv([
-          [t('Shows','Hiện'),t(`Each time the Victory screen opens.`,`Mỗi lần màn hình chiến thắng mở.`)],
-          [t('Hidden','Ẩn'),t(`All elements unlocked: hide the module, re-center the UI.`,`Đã mở hết yếu tố: ẩn phần này, căn giữa lại giao diện.`)],
+          [t('Shows','Hiện'),t(`Each time the Victory screen opens, from level 6. Levels 1–5 have no Victory screen (2.5).`,`Mỗi lần màn hình chiến thắng mở, từ màn 6. Màn 1–5 không có màn hình chiến thắng (mục 2.5).`)],
+          [t('Hidden','Ẩn'),t(`From the win screen after the last element unlocks: hide the module, re-center the UI.`,`Từ màn hình thắng sau khi mở yếu tố cuối cùng: ẩn phần này, căn giữa lại giao diện.`)],
           [nm('Total','Tổng'),`<code>${t('next unlock level − previous unlock level','màn mở tiếp theo − màn mở trước đó')}</code>`],
           [nm('Current','Hiện tại'),`<code>${t('completed level − previous unlock level + 1','màn vừa xong − màn mở trước đó + 1')}</code>`]
         ]))+
@@ -1137,7 +1137,7 @@ function view(l){
     timeFreeze:t('The player taps the booster. The timer freezes for 30 seconds, then counts down again.','Người chơi chạm vào công cụ. Đồng hồ dừng trong 30 giây, sau đó đếm ngược lại.'),
     ftueRed:t('Step 1: the hand drags the red block up. Its hole lands on the red stud and both clear.','Bước 1: bàn tay kéo khối đỏ lên. Lỗ khớp vào chốt đỏ, khối và chốt cùng biến mất.'),
     ftueBlue:t('Step 2: the hand drags the blue block down onto the blue stud. The board is empty.','Bước 2: bàn tay kéo khối xanh dương xuống chốt xanh dương. Bàn chơi trống.'),
-    ftueWin:t('Step 3: the win screen appears.','Bước 3: màn hình thắng xuất hiện.'),
+    ftueWin:t('Step 3: “Excellent!” and confetti. No win screen; the coins are added silently.','Bước 3: chữ “Excellent!” và confetti. Không có màn hình thắng; xu được cộng ẩn.'),
     hand:t('The player taps the red block. It is removed at once, and the blue block can reach its stud.','Người chơi chạm vào khối đỏ. Khối bị xóa ngay, khối xanh dương đi tới chốt của nó.')
   };
   /* demo(key) shows DEMOS[key] with its DCAP caption; pass a caption as the second argument to override it */
@@ -1273,8 +1273,8 @@ function view(l){
        t('A hand sits on the red block and drags it up to the red stud, on a loop. Only the red block can be moved.','Bàn tay đặt lên khối đỏ và kéo lên chốt đỏ, lặp lại. Chỉ kéo được khối đỏ.'),t('“Drag the red BLOCK up to the red STUD!”','“Kéo KHỐI đỏ lên CHỐT đỏ!”'),t('No. Quit here: back to Move the red block. Level 1 restarts.','Không. Thoát ở đây: quay lại bước Kéo khối đỏ. Màn 1 chơi lại từ đầu.')],
       [t('Move the blue block','Kéo khối xanh dương'),t('The player drags the blue block down 3 cells onto the blue stud. The block and the stud clear; the board is empty.','Người chơi kéo khối xanh dương xuống 3 ô vào chốt xanh dương. Khối và chốt biến mất; bàn chơi trống.'),
        t('A hand sits on the blue block and drags it down to the blue stud, on a loop.','Bàn tay đặt lên khối xanh dương và kéo xuống chốt xanh dương, lặp lại.'),t('“Drag the blue BLOCK down to the blue STUD!”','“Kéo KHỐI xanh dương xuống CHỐT xanh dương!”'),t('No. Quit here: back to Move the red block. Level 1 restarts, the red block must be moved again.','Không. Thoát ở đây: quay lại bước Kéo khối đỏ. Màn 1 chơi lại từ đầu, phải kéo lại khối đỏ.')],
-      [t('Level complete','Hoàn thành màn'),t('The win screen appears.','Màn hình thắng xuất hiện.'),
-       t('Continue button','Nút Continue'),dash,t('No. Quit here: back to Move the red block. Level 1 restarts.','Không. Thoát ở đây: quay lại bước Kéo khối đỏ. Màn 1 chơi lại từ đầu.')]
+      [t('Level complete','Hoàn thành màn'),t('The text “Excellent!” shows and confetti bursts. No win screen. The coins (<code>level_win_coin</code> = 40) are added silently. See 2.5.','Chữ “Excellent!” hiện và confetti bắn ra. Không có màn hình thắng. Xu (<code>level_win_coin</code> = 40) được cộng ẩn. Xem mục 2.5.'),
+       dash,dash,t('No. Quit here: back to Move the red block. Level 1 restarts.','Không. Thoát ở đây: quay lại bước Kéo khối đỏ. Màn 1 chơi lại từ đầu.')]
     ],'wide steps-tbl')+
     `<p class="sec-intro">${t(`<b>Progress save:</b> only Terms &amp; Conditions / Privacy Policy saves progress. Every other step does not save. If the player quits during a step that does not save, they replay from the step right after the last saved one. After Terms &amp; Conditions is saved, that step is Move the red block.`,
       `<b>Lưu tiến độ:</b> chỉ bước Điều khoản / Chính sách quyền riêng tư lưu tiến độ. Các bước khác không lưu. Nếu người chơi thoát ở bước không lưu, họ chơi lại từ bước ngay sau bước được lưu gần nhất. Khi bước Điều khoản đã lưu, bước đó là Kéo khối đỏ.`)}</p>`+
@@ -1300,6 +1300,28 @@ function view(l){
       [N.bo1,popup('Remove any block!','Xóa khối bất kỳ!'),lvl(3),lvl(3)],
       [N.bo2,popup('Freeze the timer for 30s!','Dừng đồng hồ trong 30 giây!'),lvl(5),lvl(3)],
       [N.bo3,popup('Remove all studs &amp; blocks<br>of the same color &amp; shape!','Xóa mọi núm &amp; khối<br>cùng màu &amp; cùng hình!'),lvl(10),lvl(3)]
+    ]);
+
+  /* win screen changes with the level: levels 1-5, 6-10, 11+ and after the last element unlock */
+  B['win-screen-ftue']=`<p class="sec-intro">${t(`What the player sees after winning a level. It changes with the level, so the first levels stay short.`,
+      `Người chơi thấy gì khi thắng một màn. Nội dung đổi theo màn, để các màn đầu thật nhanh.`)}</p>`+
+    table(t('Win screen by level','Màn hình thắng theo màn'),
+    [t('Levels','Màn'),t('What shows','Nội dung hiện'),t('Buttons','Nút'),t('Element unlock banner','Banner mở khóa yếu tố'),t('Coins','Xu')],
+    [
+      [t('1 – 5','1 – 5'),t('No win screen. Only the text “Excellent!” with confetti. Then the next level opens; the delay is TBD.','Không có màn hình thắng. Chỉ có chữ “Excellent!” cùng confetti bắn ra. Sau đó vào màn tiếp theo; thời gian chờ: TBD.'),dash,t('No','Không'),
+       t('Added silently: no coin fly, no popup. <code>level_win_coin</code> (40), hard level <code>coin_per_hard_level</code> (60).','Cộng ẩn: không có hiệu ứng xu bay, không popup. <code>level_win_coin</code> (40), màn khó <code>coin_per_hard_level</code> (60).')],
+      [t('6 – 10','6 – 10'),t('Win screen.','Màn hình thắng.'),t('1 button: <b>Next level</b>, large, in the center.','1 nút: <b>Next level</b>, to, ở giữa.'),t('Yes (1.3)','Có (mục 1.3)'),
+       t('40 · hard level 60','40 · màn khó 60')],
+      [t('11 and up','11 trở đi'),t('Win screen.','Màn hình thắng.'),t('2 buttons: <b>Next level</b> and <b>Bonus level</b>.','2 nút: <b>Next level</b> và <b>Bonus level</b>.'),t('Yes, until the last element unlocks','Có, tới khi mở yếu tố cuối cùng'),
+       t('Next level: 40 · hard 60.<br>Bonus level: ×2 = 80 · hard 120.','Next level: 40 · màn khó 60.<br>Bonus level: ×2 = 80 · màn khó 120.')]
+    ],'wide')+
+    defs([
+      [nm('Bonus level','Bonus level'),
+       t(`Tap: the player gets ×2 the level reward instead of ×1. Whether it plays a rewarded ad: TBD.`,
+         `Nhấn: người chơi nhận ×2 phần thưởng của màn thay vì ×1. Có cần xem quảng cáo có thưởng không: TBD.`)],
+      [t('After the last element','Sau yếu tố cuối'),
+       t(`The level that unlocks the last element (${P.el7}, level TBD) is the last one with the banner. From the next win screen on, the banner is gone and the UI is re-centered.`,
+         `Màn mở yếu tố cuối cùng (${P.el7}, màn TBD) là màn cuối có banner. Từ màn hình thắng tiếp theo trở đi, không còn banner và giao diện căn giữa lại.`)]
     ]);
 
   /* every element and booster with its unlock level, sorted by level */
@@ -1565,6 +1587,13 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('6 December 2026','06/12/2026'),
+      ent(nm('Win screen','Màn hình thắng'),ul([
+        t(`Levels 1–5: no win screen. Only “Excellent!” and confetti; the coins are added silently.`,`Màn 1–5: không có màn hình thắng. Chỉ có “Excellent!” và confetti; xu được cộng ẩn.`),
+        t(`Levels 6–10: win screen with the element unlock banner and 1 large Next level button in the center.`,`Màn 6–10: màn hình thắng có banner mở khóa yếu tố và 1 nút Next level to ở giữa.`),
+        t(`Level 11 on: 2 buttons, Next level and Bonus level. Bonus level gives ×2 reward.`,`Từ màn 11: 2 nút Next level và Bonus level. Bonus level cho ×2 phần thưởng.`),
+        t(`After the last element unlocks, the banner no longer shows. New section 2.5; FTUE step 3, its demo and 1.3 updated.`,`Sau khi mở yếu tố cuối cùng, không còn banner. Thêm mục 2.5; cập nhật bước 3 FTUE, minh họa và mục 1.3.`)
+      ])))+
     day(t('11 November 2026','11/11/2026'),
       ent(nm('FTUE','FTUE'),ul([
         t(`Progress save made explicit: each step now says “Yes” or “No”. Quitting during a step that does not save sends the player back to the step after the last saved one.`,`Ghi rõ lưu tiến độ: mỗi bước ghi “Có” hoặc “Không”. Thoát ở bước không lưu thì người chơi quay lại bước ngay sau bước được lưu gần nhất.`),
