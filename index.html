@@ -935,11 +935,11 @@ function gaugeUI(){
 }
 
 /* ---------- leaderboard: 7-day bot score simulator ---------- */
-/* LBS_A: average points per won level. Jelly Block: points = seconds left. Still the template value (184) until the real average seconds left is known (TBD). */
-const LBS_A=184,LBS_TGT=20,LBS_H=168;
+/* LBS_A: average points per won level. Jelly Block: points = seconds left, 20–40 per level for now (avg 30, user 2026-12-07). */
+const LBS_A=30,LBS_TGT=20,LBS_H=168;
 const LBS_CURVE=[1,.5,.3,.3,.3,.5,1,2,2.5,2,1.5,1.5,2.5,2,1.5,1.5,1.5,2,2.5,3,3.5,3.5,3,2];
 /* bot group: id, bots, points per day min, max, color (6 updates per day, the last adds what is left) */
-const LBS_BG=[['top',3,8000,12000,'var(--c1)'],['va',7,4000,8000,'var(--c6)'],['ac',10,1500,4000,'var(--c4)'],['ca',15,400,1500,'var(--c3)'],['li',10,50,200,'var(--c8)'],['in',4,0,0,'var(--hid)']];
+const LBS_BG=[['top',3,1300,2000,'var(--c1)'],['va',7,650,1300,'var(--c6)'],['ac',10,250,650,'var(--c4)'],['ca',15,60,250,'var(--c3)'],['li',10,10,30,'var(--c8)'],['in',4,0,0,'var(--hid)']];
 function lbsBot(lo,hi,r){
   const ev=[],tot=LBS_CURVE.reduce((a,b)=>a+b,0);let sum=0;
   const hour=()=>{let x=r()*tot;for(let h=0;h<24;h++){x-=LBS_CURVE[h];if(x<0)return h;}return 23;};
@@ -974,7 +974,7 @@ function lbsRun(wpd,wr,slo,shi,skip,r){
       const k=Math.max(1,Math.round(per+per*.3*gauss()));let lives=5;
       for(let i=0;i<k;i++){
         tm+=(1+2*r())/60;
-        if(r()<wr){st=Math.min(st+1,5);sum+=Math.round(LBS_A*(.85+.35*r()))*st;if(tm<LBS_H)ev.push([tm,sum]);}
+        if(r()<wr){st=Math.min(st+1,5);sum+=Math.round(LBS_A*(2/3+2/3*r()))*st;if(tm<LBS_H)ev.push([tm,sum]);}
         else{st=0;if(--lives===0)break;}
       }
     }
@@ -1606,7 +1606,7 @@ function view(l){
       ['leaderboard_streak_max',t('Max streak multiplier','Hệ số streak tối đa'),'5','×'],
       ['leaderboard_group_size',t('Players per group','Số người mỗi nhóm'),'50',t('players','người')],
       ['leaderboard_bot_groups',t('Bots per group: top, very active, active, casual, light, inactive','Số bot mỗi nhóm: top, rất chăm, chăm, bình thường, ít chơi, không chơi'),'3, 7, 10, 15, 10, 4',t('bots','bot')],
-      ['leaderboard_bot_daily_points',t('Points per day per group (min–max), same order','Điểm mỗi ngày của từng nhóm (min–max), cùng thứ tự'),'8000–12000, 4000–8000, 1500–4000, 400–1500, 50–200, 0',t('points','điểm')],
+      ['leaderboard_bot_daily_points',t('Points per day per group (min–max), same order','Điểm mỗi ngày của từng nhóm (min–max), cùng thứ tự'),'1300–2000, 650–1300, 250–650, 60–250, 10–30, 0',t('points','điểm')],
       ['leaderboard_bot_updates_per_day',t('Score updates per bot per day (the last adds what is left)','Số lần cập nhật điểm mỗi bot mỗi ngày (lần cuối cộng phần còn lại)'),'6',t('times','lần')],
       ['leaderboard_bot_update_share',t('Random share of each update 1–5, × day total ÷ 6','Tỉ lệ ngẫu nhiên của mỗi lần 1–5, × tổng điểm ngày ÷ 6'),'0.5–1.5','×'],
       ['leaderboard_bot_hour_weights',t('Weight of each local hour 00–23 for update times','Trọng số từng giờ địa phương 00–23 để chọn mốc cập nhật'),'1, .5, .3, .3, .3, .5, 1, 2, 2.5, 2, 1.5, 1.5, 2.5, 2, 1.5, 1.5, 1.5, 2, 2.5, 3, 3.5, 3.5, 3, 2',t('list','danh sách')],
@@ -1762,10 +1762,10 @@ function view(l){
         t(`Points of a won level = seconds left on the timer when the last block clears. 1 s = 1 point, so 10 s left = 10 points.`,`Điểm của màn thắng = số giây còn lại trên đồng hồ khi khối cuối cùng được dọn. 1 giây = 1 điểm, nên còn 10 giây = 10 điểm.`),
         t(`At the end of a won level: score added = seconds left × the leaderboard streak multiplier.`,`Cuối màn thắng: điểm cộng thêm = số giây còn lại × hệ số streak của Bảng xếp hạng.`),
         t(`The Level Complete popup shows the score earned in the level and updates the player's rank.`,`Popup Level Complete hiện số điểm nhận được trong màn và cập nhật thứ hạng của người chơi.`),
-        t(`Example: the player wins with 45 s left at ×3 = 135 points.`,`Ví dụ: người chơi thắng khi còn 45 giây, đang ở ×3 = 135 điểm.`),
+        t(`Example: the player wins with 30 s left at ×3 = 90 points.`,`Ví dụ: người chơi thắng khi còn 30 giây, đang ở ×3 = 90 điểm.`),
         t(`Points only on a win. Lose or quit: 0 points for that attempt.`,`Chỉ tính điểm khi thắng. Thua hoặc thoát: lượt đó 0 điểm.`),
-        t(`Time added by a revive (+90 s) or kept by ${P.bo2}: counted in the seconds left or not — TBD.`,`Thời gian cộng thêm khi hồi sinh (+90 giây) hoặc giữ lại nhờ ${P.bo2}: có tính vào số giây còn lại hay không — TBD.`),
-        t(`Part of a second (e.g. 12.7 s): rounding rule — TBD.`,`Phần lẻ của giây (vd: 12,7 giây): cách làm tròn — TBD.`)
+        t(`Time added by a revive (+90 s) and time kept by ${P.bo2} count too: every second left at the win scores.`,`Thời gian cộng thêm khi hồi sinh (+90 giây) và thời gian giữ lại nhờ ${P.bo2} vẫn được tính: mọi giây còn lại khi thắng đều tính điểm.`),
+        t(`Part of a second rounds up (e.g. 12.3 s left = 13 points).`,`Giây lẻ được làm tròn lên (vd: còn 12,3 giây = 13 điểm).`)
       ]))+
       panel(t('The board','Bảng xếp hạng'),ul([
         t(`Each group has 50 players. The board lists them by score, highest first.`,`Mỗi nhóm có 50 người chơi. Bảng xếp theo điểm, cao nhất ở trên.`),
@@ -1789,22 +1789,22 @@ function view(l){
       panel(t('Bots: goal and inputs','Bot: mục tiêu và đầu vào'),ul([
         t(`The other 49 players in a group are bots. Their scores grow on their own so the board looks like real people playing.`,`49 người còn lại trong nhóm là bot. Điểm của bot tự tăng để bảng trông như người thật đang chơi.`),
         t(`<b>Goal:</b> the player's reward depends on how often they play. More levels won per day = a higher rank.`,`<b>Mục tiêu:</b> phần thưởng của người chơi phụ thuộc vào tần suất chơi. Thắng nhiều màn mỗi ngày hơn = hạng cao hơn.`),
-        t(`<b>Average level:</b> TBD seconds left per won level. Levels 11–20 give 105–300 s (178 s on average), but the seconds left at the win are not known yet. The bot ranges, the simulator and the table below still use the template's 184 points per level and must be re-tuned once this number is known.`,`<b>Màn trung bình:</b> TBD giây còn lại mỗi màn thắng. Màn 11–20 cho 105–300 giây (trung bình 178 giây), nhưng chưa biết khi thắng còn lại bao nhiêu giây. Khoảng điểm bot, bản mô phỏng và bảng bên dưới vẫn dùng 184 điểm/màn của template, cần chỉnh lại khi có số này.`),
+        t(`<b>Average level:</b> 20–40 points (seconds left) per won level, 30 on average. Working number until playtest.`,`<b>Màn trung bình:</b> 20–40 điểm (giây còn lại) mỗi màn thắng, trung bình 30. Số tạm, chỉnh lại sau playtest.`),
         t(`<b>Hidden target:</b> 20 levels won per day. A player who wins this many each day scores a little more than the top bots' best day, so they usually take rank 1. The player never sees this number.`,`<b>Target ẩn:</b> thắng 20 màn mỗi ngày. Người chơi đạt mức này mỗi ngày được điểm cao hơn một chút so với ngày tốt nhất của nhóm bot top, nên thường đứng hạng 1. Người chơi không thấy con số này.`),
-        t(`The daily point ranges below come from these two numbers and the earlier 7-day simulation, with the low end lowered.`,`Khoảng điểm mỗi ngày bên dưới được tính từ hai con số này và bản mô phỏng 7 ngày trước đó, có hạ thấp mức dưới.`),
+        t(`The daily point ranges below come from these two numbers: the template ranges (built for 184 points per level) × 30 ÷ 184, rounded. The balance between groups stays the same as the template.`,`Khoảng điểm mỗi ngày bên dưới được tính từ hai con số này: khoảng điểm của template (dựa trên 184 điểm/màn) × 30 ÷ 184, làm tròn. Tương quan giữa các nhóm giữ như template.`),
         t(`Bots do not react to the player: no catch-up, no slow-down. The player's own effort decides the rank.`,`Bot không phản ứng theo người chơi: không đuổi theo, không chậm lại. Công sức của người chơi quyết định thứ hạng.`)
       ]))+
       panel(t('Bot groups: points per day','Các nhóm bot: điểm mỗi ngày'),
         table(t('Leaderboard bot groups','Các nhóm bot của Bảng xếp hạng'),[t('Group','Nhóm'),t('Bots','Số bot'),t('Points per day (range)','Điểm mỗi ngày (khoảng)'),t('7-day score (range)','Điểm 7 ngày (khoảng)')],[
-          [t('Top rivals','Đối thủ top'),'3','8,000–12,000','56k–84k'],
-          [t('Very active','Rất chăm'),'7','4,000–8,000','28k–56k'],
-          [t('Active','Chăm'),'10','1,500–4,000','10.5k–28k'],
-          [t('Casual','Bình thường'),'15','400–1,500','2.8k–10.5k'],
-          [t('Light','Ít chơi'),'10','50–200','350–1.4k'],
+          [t('Top rivals','Đối thủ top'),'3','1,300–2,000','9.1k–14k'],
+          [t('Very active','Rất chăm'),'7','650–1,300','4.6k–9.1k'],
+          [t('Active','Chăm'),'10','250–650','1.8k–4.6k'],
+          [t('Casual','Bình thường'),'15','60–250','420–1.8k'],
+          [t('Light','Ít chơi'),'10','10–30','70–210'],
           [t('Inactive','Không chơi'),'4','0','0']
         ],'compact')+
         ul([
-          t(`Old 7-day ranges (session model): top 67k–82k, very active 33k–54k, active 14k–27k, casual 4.4k–10k, light 0.6k–1.2k. The new low ends are about 15–40% lower.`,`Khoảng 7 ngày cũ (mô hình phiên chơi): top 67k–82k, rất chăm 33k–54k, chăm 14k–27k, bình thường 4,4k–10k, ít chơi 0,6k–1,2k. Mức dưới mới thấp hơn khoảng 15–40%.`),
+          t(`Template ranges for comparison (184 points per level): top 8,000–12,000, very active 4,000–8,000, active 1,500–4,000, casual 400–1,500, light 50–200.`,`Khoảng của template để so sánh (184 điểm/màn): top 8.000–12.000, rất chăm 4.000–8.000, chăm 1.500–4.000, bình thường 400–1.500, ít chơi 50–200.`),
           t(`All bots in a group use the same range. Each day each bot rolls its own total, so bots in a group still end up apart.`,`Mọi bot trong một nhóm dùng chung khoảng điểm. Mỗi ngày mỗi bot tự random tổng điểm riêng, nên các bot trong nhóm vẫn cách nhau.`)
         ]))+
       panel(t('Bot score logic','Logic tăng điểm của bot'),ol([
@@ -1826,18 +1826,18 @@ function view(l){
       panel(t('What the player gets for how often they play','Người chơi nhận gì theo tần suất chơi'),
         table(t('Player levels won per day and rank','Số màn thắng mỗi ngày của người chơi và thứ hạng'),[t('Levels won per day','Số màn thắng mỗi ngày'),t('Usual rank','Hạng thường đạt'),t('Usual reward','Phần thưởng thường nhận')],[
           ['1','~36',t('50 coins','50 xu')],
-          ['3','~21',t('50–150 coins','50–150 xu')],
-          ['5–8','~11–12',t('150 coins','150 xu')],
-          ['10','~6',t('300 coins','300 xu')],
+          ['3','~21',t('50 coins','50 xu')],
+          ['5–8','~11–13',t('150–300 coins','150–300 xu')],
+          ['10','~8',t('150–300 coins','150–300 xu')],
           ['12','~4',t('300 coins','300 xu')],
-          ['15','~4',t('Top 3 42%, rank 1 27%','Top 3 42%, hạng 1 27%')],
-          ['18','1',t('Top 3 84%, rank 1 71%','Top 3 84%, hạng 1 71%')],
-          [t('20 (target)','20 (target)'),'1',t('Top 3 95%, rank 1 89%','Top 3 95%, hạng 1 89%')],
-          ['22','1',t('Rank 1 97%','Hạng 1 97%')]
+          ['15','~4',t('Top 3 34%, rank 1 19%','Top 3 34%, hạng 1 19%')],
+          ['18','1',t('Top 3 77%, rank 1 60%','Top 3 77%, hạng 1 60%')],
+          [t('20 (target)','20 (target)'),'1',t('Top 3 91%, rank 1 78%','Top 3 91%, hạng 1 78%')],
+          ['22','1',t('Top 3 96%, rank 1 93%','Top 3 96%, hạng 1 93%')]
         ],'compact')+
         ul([
-          t(`From 400 simulated rounds per row, with the new bot logic and the player winning 80% of attempts (player score keeps the streak rule).`,`Từ 400 vòng mô phỏng cho mỗi dòng, theo logic bot mới, người chơi thắng 80% số lượt (điểm người chơi vẫn theo luật streak).`)+' '+inf,
-          t(`Rank 1 is now easier at the target than before (89% vs 53%), because a bot's 7 daily rolls average out. To make it harder, raise the Top rivals range.`,`Hạng 1 ở mức target giờ dễ hơn trước (89% so với 53%), vì 7 lần random theo ngày của bot bù trừ nhau. Muốn khó hơn, nâng khoảng điểm của nhóm Đối thủ top.`)
+          t(`From 400 simulated rounds per row: 20–40 points per win, the player winning 80% of attempts (player score keeps the streak rule).`,`Từ 400 vòng mô phỏng cho mỗi dòng: 20–40 điểm mỗi màn thắng, người chơi thắng 80% số lượt (điểm người chơi vẫn theo luật streak).`)+' '+inf,
+          t(`Close to the template result (rank 1 at the target: 78% here, 89% in the template). To make rank 1 harder or easier, move the Top rivals range.`,`Gần với kết quả của template (hạng 1 ở mức target: 78% ở đây, 89% ở template). Muốn hạng 1 khó hơn hoặc dễ hơn, chỉnh khoảng điểm của nhóm Đối thủ top.`)
         ]))+
       panel(t('Rewards by rank at round end','Phần thưởng theo hạng khi hết vòng'),
         table(t('Leaderboard rewards','Phần thưởng Bảng xếp hạng'),[t('Rank','Hạng'),t('Coins','Xu'),t('Boosters','Booster')],[
@@ -1880,7 +1880,7 @@ function view(l){
         <p id="lbsLegend" style="font-size:.74rem;color:var(--muted);margin:4px 0 8px"></p>
         <p id="lbsRes" style="margin:0 0 8px"></p>
         <div id="lbsBoard"></div>
-        <p style="margin:8px 0 0;font-size:.74rem;color:var(--muted)">${t('Sample names. The player wins 80% of attempts. Points per win still use the template value (184), to re-tune once the average seconds left is known.','Tên bot là mẫu. Người chơi thắng 80% số lượt. Điểm mỗi màn thắng vẫn dùng số của template (184), cần chỉnh khi có số giây còn lại trung bình.')}</p>
+        <p style="margin:8px 0 0;font-size:.74rem;color:var(--muted)">${t('Sample names. The player wins 80% of attempts and scores 20–40 points per win before the multiplier.','Tên bot là mẫu. Người chơi thắng 80% số lượt, mỗi màn thắng được 20–40 điểm trước khi nhân hệ số.')}</p>
       </div>`),'minmax(300px,32%) minmax(0,1fr)');
 
   B['collection-event']=wideEnt(
@@ -1912,7 +1912,7 @@ function view(l){
         t(`Every block of the active milestone's color the player clears on the board counts as 1.`,`Mỗi khối cùng màu với mốc đang chạy mà người chơi dọn trên bàn tính là 1.`),
         t(`A ${P.el2} counts by its real color, when it clears.`,`${P.el2} được tính theo màu thật, khi được dọn.`),
         t(`${P.el4}: each block counts by its own color.`,`${P.el4}: mỗi khối tính theo màu riêng của nó.`),
-        t(`Blocks removed by a booster (${P.bo1}, ${P.bo3}): counted or not — TBD.`,`Khối bị dọn bằng booster (${P.bo1}, ${P.bo3}): có tính hay không — TBD.`),
+        t(`Blocks removed by a booster (${P.bo1}, ${P.bo3}) count too.`,`Khối bị dọn bằng booster (${P.bo1}, ${P.bo3}) cũng được tính.`),
         t(`In the level, each cleared block of that color flies a small icon to a counter under the HUD.`,`Trong màn, mỗi khối màu đó được dọn bay một biểu tượng nhỏ tới bộ đếm dưới HUD.`),
         t(`Blocks is only added when the level is won. Lose or quit: the blocks from that attempt is lost.`,`Khối chỉ được cộng khi thắng màn. Thua hoặc thoát: mất số khối của lượt đó.`),
         t(`On the Level Complete popup, right after the Leaderboard update (7.4), the game adds the blocks collected and fills the progress bar.`,`Ở popup Level Complete, ngay sau khi Bảng xếp hạng (mục 7.4) cập nhật, game cộng số khối thu được và cập nhật thanh tiến độ.`),
@@ -1935,7 +1935,7 @@ function view(l){
           t(`<b>Easy:</b> about 60% of Medium's blocks for about half its rewards. A safe first event and a way back for players who fell behind.`,`<b>Dễ:</b> khoảng 60% số khối của Trung bình, phần thưởng khoảng một nửa. Sự kiện đầu an toàn, và đường quay lại cho người chơi bị tụt lại.`),
           t(`<b>Medium:</b> the base set.`,`<b>Trung bình:</b> bộ chuẩn.`),
           t(`<b>Hard:</b> about 1.6× Medium's blocks for about 1.7× its rewards. The best reward per blocks, for players who finished half or more last time.`,`<b>Khó:</b> khoảng 1,6 lần số khối của Trung bình, phần thưởng khoảng 1,7 lần. Giá trị trên mỗi khối cao nhất, cho người chơi đã hoàn thành từ một nửa trở lên ở lần trước.`),
-          t(`Template assumption: about 15 items of one color per won level at ×1. Jelly Block is far below that: levels 11–20 have about 14 blocks in up to 8 colors, so about 2–3 blocks of one color per level. The milestone counts below are still the template's and must be re-balanced — TBD.`,`Giả định của template: khoảng 15 vật phẩm một màu mỗi màn thắng ở ×1. Jelly Block thấp hơn nhiều: màn 11–20 có khoảng 14 khối, tối đa 8 màu, nên mỗi màu chỉ khoảng 2–3 khối mỗi màn. Số khối của các mốc bên dưới vẫn là số của template, cần cân bằng lại — TBD.`)+' '+inf,
+          t(`Template assumption: about 15 items of one color per won level at ×1. Jelly Block is far below that: levels 11–20 have about 14 blocks in up to 8 colors, so about 2–3 blocks of one color per level. The milestone counts below are the template's for now and will be re-balanced after playtest — TBD.`,`Giả định của template: khoảng 15 vật phẩm một màu mỗi màn thắng ở ×1. Jelly Block thấp hơn nhiều: màn 11–20 có khoảng 14 khối, tối đa 8 màu, nên mỗi màu chỉ khoảng 2–3 khối mỗi màn. Số khối của các mốc bên dưới tạm giữ số của template, sẽ cân bằng lại sau playtest — TBD.`)+' '+inf,
           t(`4 phases of 5 milestones in every set. Every 5th milestone (★) is a peak reward, worth about as much as the 4 before it, so the player always sees a big goal close by.`,`Mỗi bộ có 4 giai đoạn, mỗi giai đoạn 5 mốc. Mỗi mốc thứ 5 (★) là phần thưởng đỉnh, giá trị gần bằng 4 mốc trước cộng lại, để người chơi luôn thấy một mục tiêu lớn ở gần.`),
           t(`Coin values used: 1 win = 40 coins; ${P.bo1} ≈ 300, ${P.bo2} ≈ 400, ${P.bo3} ≈ 500 coins each (3 for 900 / 1,200 / 1,500 in the shop, see 5).`,`Giá trị quy đổi: 1 màn thắng = 40 xu; ${P.bo1} ≈ 300, ${P.bo2} ≈ 400, ${P.bo3} ≈ 500 xu mỗi cái (cửa hàng bán 3 cái giá 900 / 1.200 / 1.500, xem mục 5).`)
         ])+
@@ -2062,7 +2062,9 @@ function view(l){
       ent(nm('Live ops','Live Ops'),ul([
         t(`New 7.3 Collection Event, taken from the GDD template. The event item is a cleared block of the milestone color.`,`Thêm mục 7.3 Collection Event, lấy từ GDD template. Vật phẩm sự kiện là khối được dọn có màu của mốc đang chạy.`),
         t(`New 7.4 Leaderboard, taken from the GDD template. Points = seconds left on the timer at the win (10 s = 10 points), × streak multiplier.`,`Thêm mục 7.4 Bảng xếp hạng, lấy từ GDD template. Điểm = số giây còn lại trên đồng hồ khi thắng (10 giây = 10 điểm), × hệ số streak.`),
-        t(`Remote config: Collection Event and Leaderboard keys added. Template numbers kept; open points marked TBD.`,`Cấu hình từ xa: thêm key của Collection Event và Bảng xếp hạng. Giữ số của template; các điểm chưa chốt ghi TBD.`)
+        t(`Leaderboard: time from a revive or ${P.bo2} counts; part of a second rounds up. Bots re-tuned for 20–40 points per level.`,`Bảng xếp hạng: thời gian từ hồi sinh hoặc ${P.bo2} vẫn tính điểm; giây lẻ làm tròn lên. Bot được chỉnh theo 20–40 điểm mỗi màn.`),
+        t(`Collection Event: blocks cleared by a booster count. Milestone counts stay TBD until playtest.`,`Collection Event: khối dọn bằng booster được tính. Số khối của các mốc để TBD tới khi playtest.`),
+        t(`Remote config: Collection Event and Leaderboard keys added.`,`Cấu hình từ xa: thêm key của Collection Event và Bảng xếp hạng.`)
       ])))+
     day(t('6 December 2026','06/12/2026'),
       ent(nm('Win screen','Màn hình thắng'),ul([
