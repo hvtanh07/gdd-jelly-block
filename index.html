@@ -996,7 +996,8 @@ function lbsData(){
 function lbsAt(ev,t){let s=0,w=0;for(const [h,v] of ev){if(h>t)break;s=v;w=h;}return [s,w];}
 function lbsReward(rk,sc,vi){
   if(!sc)return vi?'Không có thưởng (0 điểm)':'No reward (0 points)';
-  const c=rk===1?1500:rk===2?1000:rk===3?600:rk<=10?300:rk<=20?150:50,bo=rk===1?5:rk===2?3:rk===3?1:0;
+  if(rk>20)return vi?'Không có thưởng (ngoài top 20)':'No reward (outside the top 20)';
+  const c=rk===1?1500:rk===2?1000:rk===3?600:rk<=10?300:rk<=20?100:0,bo=rk===1?5:rk===2?3:rk===3?1:0;
   return vi?`${c.toLocaleString('en-US')} xu`+(bo?` + ${bo} mỗi loại booster`:''):`${c.toLocaleString('en-US')} coins`+(bo?` + ${bo} of each booster`:'');
 }
 function lbsChart(all,vi){
@@ -1610,7 +1611,7 @@ function view(l){
       ['leaderboard_bot_updates_per_day',t('Score updates per bot per day (the last adds what is left)','Số lần cập nhật điểm mỗi bot mỗi ngày (lần cuối cộng phần còn lại)'),'6',t('times','lần')],
       ['leaderboard_bot_update_share',t('Random share of each update 1–5, × day total ÷ 6','Tỉ lệ ngẫu nhiên của mỗi lần 1–5, × tổng điểm ngày ÷ 6'),'0.5–1.5','×'],
       ['leaderboard_bot_hour_weights',t('Weight of each local hour 00–23 for update times','Trọng số từng giờ địa phương 00–23 để chọn mốc cập nhật'),'1, .5, .3, .3, .3, .5, 1, 2, 2.5, 2, 1.5, 1.5, 2.5, 2, 1.5, 1.5, 1.5, 2, 2.5, 3, 3.5, 3.5, 3, 2',t('list','danh sách')],
-      ['leaderboard_reward_coins',t('Coins for rank 1, 2, 3, 4–10, 11–20, 21–50','Xu cho hạng 1, 2, 3, 4–10, 11–20, 21–50'),'1500, 1000, 600, 300, 150, 50',coin],
+      ['leaderboard_reward_coins',t('Coins for rank 1, 2, 3, 4–10, 11–20 (rank 21 and below: no reward)','Xu cho hạng 1, 2, 3, 4–10, 11–20 (từ hạng 21 trở xuống: không có thưởng)'),'1500, 1000, 600, 300, 100',coin],
       ['leaderboard_reward_boosters',t(`Boosters of each type (${P.bo1}, ${P.bo2}, ${P.bo3}) for rank 1, 2, 3`,`Số booster mỗi loại (${P.bo1}, ${P.bo2}, ${P.bo3}) cho hạng 1, 2, 3`),'5, 3, 1',t('each','mỗi loại')]
     ]);
 
@@ -1825,10 +1826,10 @@ function view(l){
         `<p class="note">${t('Exact weights per hour: 00 1, 01 0.5, 02–04 0.3, 05 0.5, 06 1, 07 2, 08 2.5, 09 2, 10–11 1.5, 12 2.5, 13 2, 14–16 1.5, 17 2, 18 2.5, 19 3, 20–21 3.5, 22 3, 23 2.','Trọng số chính xác theo giờ: 00 1, 01 0,5, 02–04 0,3, 05 0,5, 06 1, 07 2, 08 2,5, 09 2, 10–11 1,5, 12 2,5, 13 2, 14–16 1,5, 17 2, 18 2,5, 19 3, 20–21 3,5, 22 3, 23 2.')}</p>`)+
       panel(t('What the player gets for how often they play','Người chơi nhận gì theo tần suất chơi'),
         table(t('Player levels won per day and rank','Số màn thắng mỗi ngày của người chơi và thứ hạng'),[t('Levels won per day','Số màn thắng mỗi ngày'),t('Usual rank','Hạng thường đạt'),t('Usual reward','Phần thưởng thường nhận')],[
-          ['1','~36',t('50 coins','50 xu')],
-          ['3','~21',t('50 coins','50 xu')],
-          ['5–8','~11–13',t('150–300 coins','150–300 xu')],
-          ['10','~8',t('150–300 coins','150–300 xu')],
+          ['1','~36',t('No reward','Không có thưởng')],
+          ['3','~21',t('No reward or 100 coins (around rank 20)','Không có thưởng hoặc 100 xu (quanh hạng 20)')],
+          ['5–8','~11–13',t('100–300 coins','100–300 xu')],
+          ['10','~8',t('300 coins','300 xu')],
           ['12','~4',t('300 coins','300 xu')],
           ['15','~4',t('Top 3 34%, rank 1 19%','Top 3 34%, hạng 1 19%')],
           ['18','1',t('Top 3 77%, rank 1 60%','Top 3 77%, hạng 1 60%')],
@@ -1845,15 +1846,15 @@ function view(l){
           ['2','1,000',t(`3 ${P.bo1} + 3 ${P.bo2} + 3 ${P.bo3}`,`3 ${P.bo1} + 3 ${P.bo2} + 3 ${P.bo3}`)],
           ['3','600',t(`1 ${P.bo1} + 1 ${P.bo2} + 1 ${P.bo3}`,`1 ${P.bo1} + 1 ${P.bo2} + 1 ${P.bo3}`)],
           ['4–10','300',dash],
-          ['11–20','150',dash],
-          ['21–50','50',dash]
+          ['11–20','100',dash],
+          ['21–50',t('No reward','Không có thưởng'),dash]
         ],'compact')+
         ul([
           t(`When the 7-day timer reaches 0, the ranking is locked.`,`Khi timer 7 ngày về 0, bảng xếp hạng được chốt.`),
           t(`<b>Player in a level:</b> they finish the level and claim its reward as usual. Then the game takes them Home, shows the leaderboard reward screen and starts a new round.`,`<b>Người chơi đang trong màn:</b> chơi xong và nhận thưởng của màn như bình thường. Sau đó game đưa về màn hình chính, hiện màn hình nhận thưởng Bảng xếp hạng và bắt đầu vòng mới.`),
           t(`<b>Player not in the game:</b> the next time they open the game after the timer ends, the leaderboard reward screen shows, then a new round starts.`,`<b>Người chơi không trong game:</b> lần mở game tiếp theo sau khi hết giờ, màn hình nhận thưởng Bảng xếp hạng hiện ra, sau đó bắt đầu vòng mới.`),
           t(`A player with 0 points in the round gets no reward.`,`Người chơi có 0 điểm trong vòng thì không nhận thưởng.`),
-          t(`How the amounts were set: a level win gives 40 coins and one booster costs 300–500 coins (5). Ranks 21–50 get about 1 level win. Ranks 1–3 get every booster type: 5, 3 and 1 of each.`,`Cách đặt số: thắng 1 màn được 40 xu, 1 booster giá 300–500 xu (mục 5). Hạng 21–50 nhận khoảng bằng 1 màn thắng. Hạng 1–3 nhận đủ các loại booster: mỗi loại 5, 3 và 1 cái.`)
+          t(`How the amounts were set: a level win gives 40 coins and one booster costs 300–500 coins (5). Only the top 20 get a reward: ranks 11–20 get 100 coins, about 2–3 level wins; ranks 21–50 get nothing. Ranks 1–3 get every booster type: 5, 3 and 1 of each.`,`Cách đặt số: thắng 1 màn được 40 xu, 1 booster giá 300–500 xu (mục 5). Chỉ top 20 có thưởng: hạng 11–20 nhận 100 xu, khoảng 2–3 màn thắng; hạng 21–50 không có thưởng. Hạng 1–3 nhận đủ các loại booster: mỗi loại 5, 3 và 1 cái.`)
         ]))+
       panel(t('Screens','Màn hình'),ul([
         t(`<b>Home icon:</b> a podium with the round countdown, the current streak multiplier and a red badge. Tap to open the board.`,`<b>Biểu tượng ở màn hình chính:</b> bục xếp hạng kèm đồng hồ đếm ngược của vòng, hệ số streak hiện tại và chấm đỏ. Chạm để mở bảng.`),
@@ -2058,6 +2059,11 @@ function view(l){
   /* Add one day() block per day, newest first, with one ent per area changed */
   const day=(title,body)=>`<div class="sub"><h3><span>${title}</span></h3>${body}</div>`;
   B['change-note']=`<p class="sec-intro">${t('Changes made to this GDD, newest day first.','Các thay đổi của tài liệu này, ngày mới nhất ở trên cùng.')}</p>`+
+    day(t('9 December 2026','09/12/2026'),
+      ent(nm('Leaderboard rewards: top 20 only','Thưởng Bảng xếp hạng: chỉ top 20'),ul([
+        t(`7.4: only ranks 1–20 get a reward, like Jelly Smash. Ranks 21–50 get nothing (was 50 coins).`,`Mục 7.4: chỉ hạng 1–20 có thưởng, giống Jelly Smash. Hạng 21–50 không có thưởng (trước là 50 xu).`),
+        t(`Ranks 11–20: 100 coins (was 150). Ranks 1–10 unchanged. Remote config (5) and the simulator updated.`,`Hạng 11–20: 100 xu (trước là 150). Hạng 1–10 giữ nguyên. Cập nhật cấu hình từ xa (mục 5) và bộ mô phỏng.`)
+      ])))+
     day(t('7 December 2026','07/12/2026'),
       ent(nm('Live ops','Live Ops'),ul([
         t(`New 7.3 Collection Event, taken from the GDD template. The event item is a cleared block of the milestone color.`,`Thêm mục 7.3 Collection Event, lấy từ GDD template. Vật phẩm sự kiện là khối được dọn có màu của mốc đang chạy.`),
